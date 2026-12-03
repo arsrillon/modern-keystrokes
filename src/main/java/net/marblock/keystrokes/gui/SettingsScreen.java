@@ -11,6 +11,7 @@ import net.minecraft.network.chat.Component;
 import java.util.Locale;
 
 public class SettingsScreen extends Screen {
+    private Button colorButton;
 
     public SettingsScreen() {
         super(Component.literal("Modern Keystrokes"));
@@ -24,7 +25,7 @@ public class SettingsScreen extends Screen {
         int btnH = 20;
         int gap = 4;
 
-        int currentY = 35;
+        int currentY = 33;
 
         this.addRenderableWidget(Button.builder(Component.literal("Mod: " + getStatus(KeystrokesConfig.isEnabled)), b -> {
             KeystrokesConfig.isEnabled = !KeystrokesConfig.isEnabled;
@@ -60,7 +61,23 @@ public class SettingsScreen extends Screen {
             b.setMessage(Component.literal("Ping: " + getStatus(KeystrokesConfig.showPing)));
         }).bounds(centerX + gap, currentY, btnW, btnH).build());
 
-        currentY += btnH + 10;
+        currentY += btnH + gap;
+
+        this.addRenderableWidget(Button.builder(Component.literal("RGB: " + getStatus(KeystrokesConfig.rgbEnabled)), b -> {
+            KeystrokesConfig.rgbEnabled = !KeystrokesConfig.rgbEnabled;
+            b.setMessage(Component.literal("RGB: " + getStatus(KeystrokesConfig.rgbEnabled)));
+            if (this.colorButton != null) {
+                this.colorButton.active = !KeystrokesConfig.rgbEnabled;
+            }
+        }).bounds(centerX - btnW - gap, currentY, btnW, btnH).build());
+
+        this.colorButton = this.addRenderableWidget(Button.builder(Component.literal("Color: " + KeystrokesConfig.getSelectedColorPreset().name()), b -> {
+            KeystrokesConfig.cycleColor();
+            b.setMessage(Component.literal("Color: " + KeystrokesConfig.getSelectedColorPreset().name()));
+        }).bounds(centerX + gap, currentY, btnW, btnH).build());
+        this.colorButton.active = !KeystrokesConfig.rgbEnabled;
+
+        currentY += btnH + 8;
         int sliderW = 200;
 
         double currentXVal = Math.max(0.0, Math.min(1.0, (double) KeystrokesConfig.x / Math.max(1, this.width - 65)));
