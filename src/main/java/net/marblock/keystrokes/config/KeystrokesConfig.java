@@ -20,18 +20,18 @@ public class KeystrokesConfig {
     public static boolean rgbEnabled = true;
     public static int colorIndex = 0;
 
-    public record ColorPreset(String name, int color) {
+    public record ColorPreset(String translationKey, int color) {
     }
 
     public static final ColorPreset[] COLOR_PRESETS = {
-            new ColorPreset("White", 0xFFFFFFFF),
-            new ColorPreset("Red", 0xFFFF3333),
-            new ColorPreset("Gold", 0xFFFFAA00),
-            new ColorPreset("Yellow", 0xFFFFFF55),
-            new ColorPreset("Green", 0xFF55FF55),
-            new ColorPreset("Aqua", 0xFF55FFFF),
-            new ColorPreset("Blue", 0xFF5555FF),
-            new ColorPreset("Purple", 0xFF9933FF)
+            new ColorPreset("modern-keystrokes.color.white", 0xFFFFFFFF),
+            new ColorPreset("modern-keystrokes.color.red", 0xFFFF3333),
+            new ColorPreset("modern-keystrokes.color.gold", 0xFFFFAA00),
+            new ColorPreset("modern-keystrokes.color.yellow", 0xFFFFFF55),
+            new ColorPreset("modern-keystrokes.color.green", 0xFF55FF55),
+            new ColorPreset("modern-keystrokes.color.aqua", 0xFF55FFFF),
+            new ColorPreset("modern-keystrokes.color.blue", 0xFF5555FF),
+            new ColorPreset("modern-keystrokes.color.purple", 0xFF9933FF)
     };
 
     private static final Path CONFIG_PATH = FabricLoader.getInstance().getConfigDir().resolve("modern-keystrokes.properties");
