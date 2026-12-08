@@ -119,13 +119,13 @@ public class SettingsScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        super.extractRenderState(guiGraphics);
 
         guiGraphics.centeredText(this.font, this.title, this.width / 2, 15, 0xFFFFFF);
 
         if (ModernKeystrokesClient.renderer != null) {
-            ModernKeystrokesClient.renderer.render(guiGraphics, partialTick);
+            ModernKeystrokesClient.renderer.render(guiGraphics, guiGraphics.partialTicks());
         }
     }
 

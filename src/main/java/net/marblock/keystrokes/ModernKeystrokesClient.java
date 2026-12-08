@@ -15,9 +15,8 @@ public class ModernKeystrokesClient implements ClientModInitializer {
 
         renderer = new KeystrokesRenderer();
 
-        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("modern-keystrokes", "overlay"), (guiGraphics, deltaTracker) -> {
-            float partialTick = deltaTracker.getGameTimeDeltaPartialTick(true);
-            renderer.render(guiGraphics, partialTick);
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("modern-keystrokes", "overlay"), guiGraphics -> {
+            renderer.render(guiGraphics, guiGraphics.partialTicks());
         });
 
         KeystrokesCommand.register();
