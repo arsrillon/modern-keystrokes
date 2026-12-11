@@ -37,8 +37,13 @@ public class KeystrokesRenderer {
             rightClickTimestamps.pollFirst();
         }
 
-        float hue = (currentTime % 3000L) / 3000.0f;
-        int rgbColor = Color.getHSBColor(hue, 1, 1).getRGB();
+        int accentColor;
+        if (KeystrokesConfig.rgbEnabled) {
+            float hue = (currentTime % 3000L) / 3000.0f;
+            accentColor = Color.getHSBColor(hue, 1, 1).getRGB();
+        } else {
+            accentColor = KeystrokesConfig.getSelectedColorPreset().color();
+        }
 
         guiGraphics.pose().pushMatrix();
         guiGraphics.pose().translate((float) KeystrokesConfig.x, (float) KeystrokesConfig.y);
@@ -48,22 +53,22 @@ public class KeystrokesRenderer {
         int currentY = KeystrokesConfig.y;
 
         if (KeystrokesConfig.showFPS) {
-            renderIndicatorBox(guiGraphics, font, "FPS: " + mc.getFps(), KeystrokesConfig.x + 4 - KEY_SIZE - KEY_SPACING, currentY, rgbColor);
+            renderIndicatorBox(guiGraphics, font, "FPS: " + mc.getFps(), KeystrokesConfig.x + 4 - KEY_SIZE - KEY_SPACING, currentY, accentColor);
             currentY += INDICATOR_HEIGHT + KEY_SPACING;
         }
 
         if (KeystrokesConfig.showPing) {
-            renderIndicatorBox(guiGraphics, font, getPing(mc) + " ms", KeystrokesConfig.x + 4 - KEY_SIZE - KEY_SPACING, currentY, rgbColor);
+            renderIndicatorBox(guiGraphics, font, getPing(mc) + " ms", KeystrokesConfig.x + 4 - KEY_SIZE - KEY_SPACING, currentY, accentColor);
             currentY += INDICATOR_HEIGHT + KEY_SPACING;
         }
 
         if (KeystrokesConfig.showKeys) {
-            renderKeys(guiGraphics, font, mc, rgbColor, currentY);
+            renderKeys(guiGraphics, font, mc, accentColor, currentY);
             currentY += 2 * KEY_SIZE + KEY_SPACING * 2;
         }
 
         if (KeystrokesConfig.showSpace) {
-            renderSpaceBar(guiGraphics, mc, rgbColor, currentY);
+            renderSpaceBar(guiGraphics, mc, accentColor, currentY);
             currentY += (KEY_SIZE / 4) + KEY_SPACING;
         }
 
@@ -71,8 +76,8 @@ public class KeystrokesRenderer {
             boolean leftTransition = !leftClickTimestamps.isEmpty() && (currentTime - leftClickTimestamps.getLast() < 50);
             boolean rightTransition = !rightClickTimestamps.isEmpty() && (currentTime - rightClickTimestamps.getLast() < 50);
 
-            renderCPS(guiGraphics, font, "LMB", leftClickTimestamps.size() + " CPS", KeystrokesConfig.x - KEY_SIZE - KEY_SPACING, currentY, rgbColor, leftTransition);
-            renderCPS(guiGraphics, font, "RMB", rightClickTimestamps.size() + " CPS", KeystrokesConfig.x + KEY_SIZE + KEY_SPACING, currentY, rgbColor, rightTransition);
+            renderCPS(guiGraphics, font, "LMB", leftClickTimestamps.size() + " CPS", KeystrokesConfig.x - KEY_SIZE - KEY_SPACING, currentY, accentColor, leftTransition);
+            renderCPS(guiGraphics, font, "RMB", rightClickTimestamps.size() + " CPS", KeystrokesConfig.x + KEY_SIZE + KEY_SPACING, currentY, accentColor, rightTransition);
             currentY += (INDICATOR_HEIGHT * 2) + KEY_SPACING;
         }
 
@@ -96,22 +101,21 @@ public class KeystrokesRenderer {
         return lastValidPing;
     }
 
-    private void renderKeys(GuiGraphics guiGraphics, Font font, Minecraft mc, int rgbColor, int y) {
-        int textColor = 0xFFFFFFFF;
-        renderKeyBar(guiGraphics, font, "W", KeystrokesConfig.x, y, KEY_SIZE, KEY_SIZE, mc.options.keyUp.isDown(), rgbColor, textColor);
-        renderKeyBar(guiGraphics, font, "A", KeystrokesConfig.x - KEY_SIZE - KEY_SPACING, y + KEY_SIZE + KEY_SPACING, KEY_SIZE, KEY_SIZE, mc.options.keyLeft.isDown(), rgbColor, textColor);
-        renderKeyBar(guiGraphics, font, "S", KeystrokesConfig.x, y + KEY_SIZE + KEY_SPACING, KEY_SIZE, KEY_SIZE, mc.options.keyDown.isDown(), rgbColor, textColor);
-        renderKeyBar(guiGraphics, font, "D", KeystrokesConfig.x + KEY_SIZE + KEY_SPACING, y + KEY_SIZE + KEY_SPACING, KEY_SIZE, KEY_SIZE, mc.options.keyRight.isDown(), rgbColor, textColor);
+    private void renderKeys(GuiGraphics guiGraphics, Font font, Minecraft mc, int accentColor, int y) {
+        renderKeyBar(guiGraphics, font, "W", KeystrokesConfig.x, y, KEY_SIZE, KEY_SIZE, mc.options.keyUp.isDown(), accentColor);
+        renderKeyBar(guiGraphics, font, "A", KeystrokesConfig.x - KEY_SIZE - KEY_SPACING, y + KEY_SIZE + KEY_SPACING, KEY_SIZE, KEY_SIZE, mc.options.keyLeft.isDown(), accentColor);
+        renderKeyBar(guiGraphics, font, "S", KeystrokesConfig.x, y + KEY_SIZE + KEY_SPACING, KEY_SIZE, KEY_SIZE, mc.options.keyDown.isDown(), accentColor);
+        renderKeyBar(guiGraphics, font, "D", KeystrokesConfig.x + KEY_SIZE + KEY_SPACING, y + KEY_SIZE + KEY_SPACING, KEY_SIZE, KEY_SIZE, mc.options.keyRight.isDown(), accentColor);
     }
 
-    private void renderSpaceBar(GuiGraphics guiGraphics, Minecraft mc, int rgbColor, int y) {
-        int bgColor = mc.options.keyJump.isDown() ? rgbColor : 0x80000000;
+    private void renderSpaceBar(GuiGraphics guiGraphics, Minecraft mc, int accentColor, int y) {
+        int bgColor = mc.options.keyJump.isDown() ? accentColor : 0x80000000;
         int spaceBarWidth = 3 * KEY_SIZE + 2 * KEY_SPACING;
         int spaceBarHeight = KEY_SIZE / 4;
         int spaceBarX = KeystrokesConfig.x + 1 - KEY_SIZE - KEY_SPACING;
 
         guiGraphics.fill(spaceBarX, y, spaceBarX + spaceBarWidth, y + spaceBarHeight, bgColor);
-        drawBorder(guiGraphics, spaceBarX, y, spaceBarX + spaceBarWidth, y + spaceBarHeight, rgbColor);
+        drawBorder(guiGraphics, spaceBarX, y, spaceBarX + spaceBarWidth, y + spaceBarHeight, accentColor);
     }
 
     private void renderIndicatorBox(GuiGraphics guiGraphics, Font font, String text, int x, int y, int borderColor) {
@@ -121,19 +125,18 @@ public class KeystrokesRenderer {
 
         guiGraphics.pose().pushMatrix();
         guiGraphics.pose().scale(TEXT_SCALE, TEXT_SCALE);
-        int textColor = (borderColor == Color.WHITE.getRGB()) ? 0xFF000000 : 0xFFFFFFFF;
         int centeredX = (int) ((adjustedX + (INDICATOR_WIDTH / 2f)) / TEXT_SCALE);
         int centeredY = (int) ((y + (INDICATOR_HEIGHT / 2f) - (font.lineHeight * TEXT_SCALE / 2f)) / TEXT_SCALE);
-        guiGraphics.drawString(font, text, centeredX - font.width(text) / 2, centeredY, textColor, false);
+        guiGraphics.drawString(font, text, centeredX - font.width(text) / 2, centeredY, 0xFFFFFFFF, false);
         guiGraphics.pose().popMatrix();
     }
 
-    private void renderCPS(GuiGraphics guiGraphics, Font font, String label, String cps, int x, int y, int borderColor, boolean transition) {
-        int bgColor = transition ? Color.WHITE.getRGB() : 0x80000000;
+    private void renderCPS(GuiGraphics guiGraphics, Font font, String label, String cps, int x, int y, int accentColor, boolean transition) {
+        int bgColor = transition ? 0xFFFFFFFF : 0x80000000;
         int textColor = transition ? 0xFF000000 : 0xFFFFFFFF;
 
         guiGraphics.fill(x, y, x + INDICATOR_WIDTH, y + INDICATOR_HEIGHT * 2, bgColor);
-        drawBorder(guiGraphics, x, y, x + INDICATOR_WIDTH, y + INDICATOR_HEIGHT * 2, borderColor);
+        drawBorder(guiGraphics, x, y, x + INDICATOR_WIDTH, y + INDICATOR_HEIGHT * 2, accentColor);
 
         guiGraphics.pose().pushMatrix();
         guiGraphics.pose().scale(CPS_TEXT_SCALE, CPS_TEXT_SCALE);
@@ -142,11 +145,11 @@ public class KeystrokesRenderer {
         guiGraphics.pose().popMatrix();
     }
 
-    private void renderKeyBar(GuiGraphics guiGraphics, Font font, String key, int x, int y, int width, int height, boolean isPressed, int borderColor, int textColor) {
+    private void renderKeyBar(GuiGraphics guiGraphics, Font font, String key, int x, int y, int width, int height, boolean isPressed, int accentColor) {
         int bgColor = isPressed ? 0xFFFFFFFF : 0x80000000;
+        int textColor = isPressed ? 0xFF000000 : 0xFFFFFFFF;
         guiGraphics.fill(x, y, x + width, y + height, bgColor);
-        if (bgColor == 0xFFFFFFFF) textColor = 0xFF000000;
-        drawBorder(guiGraphics, x, y, x + width, y + height, borderColor);
+        drawBorder(guiGraphics, x, y, x + width, y + height, accentColor);
         guiGraphics.drawCenteredString(font, key, x + width / 2, y + (height / 2) - 4, textColor);
     }
 
