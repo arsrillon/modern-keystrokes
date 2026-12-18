@@ -11,9 +11,10 @@ import net.minecraft.network.chat.Component;
 import java.util.Locale;
 
 public class SettingsScreen extends Screen {
+    private Button colorButton;
 
     public SettingsScreen() {
-        super(Component.literal("Modern Keystrokes"));
+        super(Component.translatable("modern-keystrokes.settings.title"));
     }
 
     @Override
@@ -24,43 +25,59 @@ public class SettingsScreen extends Screen {
         int btnH = 20;
         int gap = 4;
 
-        int currentY = 35;
+        int currentY = 33;
 
-        this.addRenderableWidget(Button.builder(Component.literal("Mod: " + getStatus(KeystrokesConfig.isEnabled)), b -> {
+        this.addRenderableWidget(Button.builder(toggleMessage("modern-keystrokes.settings.mod", KeystrokesConfig.isEnabled), b -> {
             KeystrokesConfig.isEnabled = !KeystrokesConfig.isEnabled;
-            b.setMessage(Component.literal("Mod: " + getStatus(KeystrokesConfig.isEnabled)));
+            b.setMessage(toggleMessage("modern-keystrokes.settings.mod", KeystrokesConfig.isEnabled));
         }).bounds(centerX - btnW - gap, currentY, btnW, btnH).build());
 
-        this.addRenderableWidget(Button.builder(Component.literal("FPS: " + getStatus(KeystrokesConfig.showFPS)), b -> {
+        this.addRenderableWidget(Button.builder(toggleMessage("modern-keystrokes.settings.fps", KeystrokesConfig.showFPS), b -> {
             KeystrokesConfig.showFPS = !KeystrokesConfig.showFPS;
-            b.setMessage(Component.literal("FPS: " + getStatus(KeystrokesConfig.showFPS)));
+            b.setMessage(toggleMessage("modern-keystrokes.settings.fps", KeystrokesConfig.showFPS));
         }).bounds(centerX + gap, currentY, btnW, btnH).build());
 
         currentY += btnH + gap;
 
-        this.addRenderableWidget(Button.builder(Component.literal("CPS: " + getStatus(KeystrokesConfig.showCPS)), b -> {
+        this.addRenderableWidget(Button.builder(toggleMessage("modern-keystrokes.settings.cps", KeystrokesConfig.showCPS), b -> {
             KeystrokesConfig.showCPS = !KeystrokesConfig.showCPS;
-            b.setMessage(Component.literal("CPS: " + getStatus(KeystrokesConfig.showCPS)));
+            b.setMessage(toggleMessage("modern-keystrokes.settings.cps", KeystrokesConfig.showCPS));
         }).bounds(centerX - btnW - gap, currentY, btnW, btnH).build());
 
-        this.addRenderableWidget(Button.builder(Component.literal("Keys: " + getStatus(KeystrokesConfig.showKeys)), b -> {
+        this.addRenderableWidget(Button.builder(toggleMessage("modern-keystrokes.settings.keys", KeystrokesConfig.showKeys), b -> {
             KeystrokesConfig.showKeys = !KeystrokesConfig.showKeys;
-            b.setMessage(Component.literal("Keys: " + getStatus(KeystrokesConfig.showKeys)));
+            b.setMessage(toggleMessage("modern-keystrokes.settings.keys", KeystrokesConfig.showKeys));
         }).bounds(centerX + gap, currentY, btnW, btnH).build());
 
         currentY += btnH + gap;
 
-        this.addRenderableWidget(Button.builder(Component.literal("Spacebar: " + getStatus(KeystrokesConfig.showSpace)), b -> {
+        this.addRenderableWidget(Button.builder(toggleMessage("modern-keystrokes.settings.space", KeystrokesConfig.showSpace), b -> {
             KeystrokesConfig.showSpace = !KeystrokesConfig.showSpace;
-            b.setMessage(Component.literal("Spacebar: " + getStatus(KeystrokesConfig.showSpace)));
+            b.setMessage(toggleMessage("modern-keystrokes.settings.space", KeystrokesConfig.showSpace));
         }).bounds(centerX - btnW - gap, currentY, btnW, btnH).build());
 
-        this.addRenderableWidget(Button.builder(Component.literal("Ping: " + getStatus(KeystrokesConfig.showPing)), b -> {
+        this.addRenderableWidget(Button.builder(toggleMessage("modern-keystrokes.settings.ping", KeystrokesConfig.showPing), b -> {
             KeystrokesConfig.showPing = !KeystrokesConfig.showPing;
-            b.setMessage(Component.literal("Ping: " + getStatus(KeystrokesConfig.showPing)));
+            b.setMessage(toggleMessage("modern-keystrokes.settings.ping", KeystrokesConfig.showPing));
         }).bounds(centerX + gap, currentY, btnW, btnH).build());
 
-        currentY += btnH + 10;
+        currentY += btnH + gap;
+
+        this.addRenderableWidget(Button.builder(toggleMessage("modern-keystrokes.settings.rgb", KeystrokesConfig.rgbEnabled), b -> {
+            KeystrokesConfig.rgbEnabled = !KeystrokesConfig.rgbEnabled;
+            b.setMessage(toggleMessage("modern-keystrokes.settings.rgb", KeystrokesConfig.rgbEnabled));
+            if (this.colorButton != null) {
+                this.colorButton.active = !KeystrokesConfig.rgbEnabled;
+            }
+        }).bounds(centerX - btnW - gap, currentY, btnW, btnH).build());
+
+        this.colorButton = this.addRenderableWidget(Button.builder(colorMessage(), b -> {
+            KeystrokesConfig.cycleColor();
+            b.setMessage(colorMessage());
+        }).bounds(centerX + gap, currentY, btnW, btnH).build());
+        this.colorButton.active = !KeystrokesConfig.rgbEnabled;
+
+        currentY += btnH + 8;
         int sliderW = 200;
 
         double currentXVal = Math.max(0.0, Math.min(1.0, (double) KeystrokesConfig.x / Math.max(1, this.width - 65)));
@@ -78,28 +95,34 @@ public class SettingsScreen extends Screen {
 
         int bottomY = this.height - 28;
 
-        this.addRenderableWidget(Button.builder(Component.literal("Reset Pos"), b -> {
+        this.addRenderableWidget(Button.builder(Component.translatable("modern-keystrokes.settings.reset_position"), b -> {
             KeystrokesConfig.x = 25;
             KeystrokesConfig.y = 10;
             KeystrokesConfig.scale = 1.0f;
             this.rebuildWidgets();
         }).bounds(centerX - btnW - gap, bottomY, btnW, btnH).build());
 
-        this.addRenderableWidget(Button.builder(Component.literal("Save & Exit"), b -> {
+        this.addRenderableWidget(Button.builder(Component.translatable("modern-keystrokes.settings.save_exit"), b -> {
             KeystrokesConfig.save();
             this.onClose();
         }).bounds(centerX + gap, bottomY, btnW, btnH).build());
     }
 
-    private String getStatus(boolean b) {
-        return b ? "ON" : "OFF";
+    private Component toggleMessage(String key, boolean enabled) {
+        return Component.translatable(key, Component.translatable(
+                enabled ? "modern-keystrokes.settings.status.on" : "modern-keystrokes.settings.status.off"));
+    }
+
+    private Component colorMessage() {
+        return Component.translatable("modern-keystrokes.settings.color",
+                Component.translatable(KeystrokesConfig.getSelectedColorPreset().translationKey()));
     }
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
 
-        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 15, 0xFFFFFF);
+        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 15, 0xFFFFFFFF);
 
         if (ModernKeystrokesClient.renderer != null) {
             ModernKeystrokesClient.renderer.render(guiGraphics, partialTick);
@@ -125,8 +148,9 @@ public class SettingsScreen extends Screen {
         protected void updateMessage() {
             int max = isYAxis ? Math.max(1, SettingsScreen.this.height - 85) : Math.max(1, SettingsScreen.this.width - 65);
             int currentValue = (int) (this.value * max);
-            String label = isYAxis ? "Y: " : "X: ";
-            this.setMessage(Component.literal(label + currentValue));
+            this.setMessage(Component.translatable(
+                    isYAxis ? "modern-keystrokes.settings.slider.y" : "modern-keystrokes.settings.slider.x",
+                    currentValue));
         }
 
         @Override
@@ -151,7 +175,8 @@ public class SettingsScreen extends Screen {
         @Override
         protected void updateMessage() {
             float currentScale = (float) (0.5 + this.value * 1.0);
-            this.setMessage(Component.literal("Scale: " + String.format(Locale.ROOT, "%.2fx", currentScale)));
+            this.setMessage(Component.translatable("modern-keystrokes.settings.slider.scale",
+                    String.format(Locale.ROOT, "%.2fx", currentScale)));
         }
 
         @Override
